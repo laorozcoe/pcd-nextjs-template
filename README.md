@@ -1,36 +1,64 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Proyecto PCD
 
-## Getting Started
+Proyecto Next.js creado desde la plantilla oficial `pcd-nextjs-template`.
+Consume el design system central `@laorozcoe/pcd-ui-components`.
 
-First, run the development server:
+> **Antes de escribir código, lee `REGLAS_DE_DESARROLLO.md`.** Es obligatorio,
+> para personas y para agentes de IA. Para arrancar el proyecto,
+> `ONBOARDING_Y_REGLAS_IA.md`.
+
+## Arranque
 
 ```bash
+cp .env.example .env
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Cómo se organiza este proyecto
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Regla única: **el código vive junto al dominio al que pertenece.**
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Carpeta | Qué contiene |
+| --- | --- |
+| `src/app/` | Rutas, layouts y páginas (App Router). Ensamblan, no razonan. |
+| `src/features/<dominio>/` | Todo lo de un dominio: componentes, hooks, API, schemas, tipos. |
+| `src/shared/` | Lo transversal que usan dos o más features. |
+| `src/config/` | Variables de entorno validadas y configuración. |
+| `docs/` | Decisiones de arquitectura (ADR) y el stack ya decidido. |
 
-## Learn More
+Cada carpeta tiene su propio `README.md` con qué va y qué no va ahí.
 
-To learn more about Next.js, take a look at the following resources:
+## ¿Dónde pongo este archivo?
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Recorre el árbol en orden y detente en la primera respuesta afirmativa.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. ¿Es un elemento de UI (card, botón, input, modal, alerta, tabla...)?
+   → **Para. Ejecuta la Regla 0 de `REGLAS_DE_DESARROLLO.md`** antes de
+   escribirlo. Puede pertenecer al design system, y en ese caso hay que
+   preguntar antes de crearlo aquí.
+2. ¿Pertenece a un dominio de negocio? → `src/features/<dominio>/`
+3. ¿Lo usan dos o más features de este proyecto? → `src/shared/`
+4. ¿Es una ruta o una página? → `src/app/`
 
-## Deploy on Vercel
+Si dudas, empieza dentro del feature. Mover algo de un feature a `shared/`
+después es trivial; sacarlo de `shared/` cuando ya lo importan seis archivos,
+no.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Reglas para agentes de IA
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Obligatorio antes de escribir JSX:** ejecuta el análisis de componentes de la
+Regla 0 de `REGLAS_DE_DESARROLLO.md`. Si sale un candidato al design system,
+pregúntale al desarrollador antes de crear nada.
+
+- Lee el `README.md` de la carpeta antes de escribir un archivo dentro de ella.
+- Un feature **nunca** importa de otro feature. Si dos lo necesitan, súbelo a
+  `src/shared/`.
+- `src/shared/` **nunca** importa de `src/features/`.
+- No crees carpetas nuevas dentro de `src/` sin su `README.md`.
+- Antes de instalar una librería, revisa la tabla de `docs/README.md`. Para casi
+  todo ya hay una decisión tomada.
+- Importa con el alias `@/` (`@/shared/lib/cn`). Nunca rutas relativas que
+  suban de carpeta (`../../`).
+- No uses `process.env` directamente: importa de `@/config/env`.
+- Al terminar, reporta lo que hiciste con el formato de la Regla 3.

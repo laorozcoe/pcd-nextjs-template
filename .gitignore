@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# el .env* de arriba tambien tapaba el ejemplo, que si debe versionarse
+!.env.example
