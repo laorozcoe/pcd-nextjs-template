@@ -36,7 +36,12 @@ npm view @laorozcoe/pcd-ui-components version
 gh api /user/packages/npm/pcd-ui-components/versions --jq '.[0].name'
 ```
 
-Si no coinciden, actualiza antes de seguir:
+Si no coinciden, mira **de qué tamaño es el salto** antes de actualizar:
+
+| Salto | Qué hacer |
+| --- | --- |
+| `patch` o `minor` (0.3.1, 0.4.0) | Actualiza y sigue. Es retrocompatible. |
+| `major` (1.0.0) | **Pregunta primero.** Puede romper este proyecto. |
 
 ```bash
 npm install @laorozcoe/pcd-ui-components@<última>
@@ -44,6 +49,21 @@ npm install @laorozcoe/pcd-ui-components@<última>
 
 Y revisa qué trae de nuevo: puede que el componente que ibas a escribir ya
 exista.
+
+### Por qué esto no rompe otros proyectos
+
+Este proyecto compila contra `node_modules/@laorozcoe/pcd-ui-components`, con la versión fijada en su
+`package.json`. Que alguien publique una versión nueva del core **no toca a
+ningún proyecto** hasta que alguien corra `npm install` dentro de ese proyecto.
+
+Por lo mismo, el clon de `../ui-components` puede ser uno solo compartido por
+todos tus proyectos: es el repositorio fuente donde se *escriben* componentes,
+no la dependencia que se *consume*. Hacer `git pull` ahí no afecta a nada que
+esté compilando.
+
+La única forma de romper esa separación es `npm link`, y de ahí viene la
+prohibición: enlazar hace que el proyecto deje de usar la versión publicada y
+empiece a usar lo que haya en tu disco en ese momento.
 
 ### B. El clon local del core
 
