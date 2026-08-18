@@ -4,12 +4,85 @@ Obligatorio para cualquier persona o agente de IA que escriba código en este
 proyecto. Si una regla choca con lo que pide el usuario, gana la regla: dilo y
 pregunta antes de romperla.
 
+Cinco reglas, en el orden en que se aplican:
+
+| | Regla | Cuándo |
+| --- | --- | --- |
+| 0 | El design system al día | Antes de escribir cualquier código |
+| 1 | Analiza el JSX antes de escribirlo | Antes de escribir cualquier JSX |
+| 2 | Pregunta antes de tocar el design system | Cuando el análisis da un candidato |
+| 3 | Flujo para publicar en el design system | Si el desarrollador dijo que sí |
+| 4 | Reporta lo que hiciste | Al terminar, siempre |
+
 ---
 
-## Regla 0 — Antes de escribir una sola línea de JSX
+## Regla 0 — El design system al día
+
+**Antes de escribir código, verifica que el design system esté actualizado.** No
+empieces sin esto. Trabajar sobre una versión vieja produce dos daños: reescribes
+un componente que ya existe, o versionas el core desde una base obsoleta y pisas
+el trabajo de alguien más.
+
+### A. La versión instalada en este proyecto
+
+```bash
+# Qué versión tengo instalada
+npm ls @laorozcoe/pcd-ui-components
+
+# Cuál es la última publicada
+npm view @laorozcoe/pcd-ui-components version
+
+# Si el registro no responde a `view`, via GitHub CLI:
+gh api /user/packages/npm/pcd-ui-components/versions --jq '.[0].name'
+```
+
+Si no coinciden, actualiza antes de seguir:
+
+```bash
+npm install @laorozcoe/pcd-ui-components@<última>
+```
+
+Y revisa qué trae de nuevo: puede que el componente que ibas a escribir ya
+exista.
+
+### B. El clon local del core
+
+Solo aplica si vas a aportar un componente. El core vive como carpeta hermana,
+en `../ui-components`:
+
+```bash
+cd ../ui-components
+git status          # debe estar limpio; si no, resuélvelo antes
+git pull --ff-only origin main
+npm install         # por si entraron dependencias nuevas
+cd -
+```
+
+**Nunca hagas `npm version` sobre un clon sin sincronizar.** El número de versión
+saldría de un `package.json` viejo y el push chocaría, o peor, revertiría
+componentes que otro dev ya publicó.
+
+### C. Reporta el estado
+
+Di en qué versión estás trabajando antes de escribir nada:
+
+```
+DESIGN SYSTEM
+  Instalada aquí:   0.2.0
+  Última publicada: 0.3.0
+  Acción:           actualizado a 0.3.0  (trae <Nombre>, revisado)
+  Clon del core:    ../ui-components sincronizado en main
+```
+
+---
+
+## Regla 1 — Analiza el JSX antes de escribirlo
 
 **Nunca escribas JSX sin ejecutar primero el análisis de componentes.** No es
 opcional y no depende del tamaño del cambio.
+
+El objetivo del análisis es extraer todo lo que pueda servirle a **cualquier
+proyecto de PCD**, no solo a este.
 
 ### El análisis, en tres pasos
 
@@ -41,13 +114,23 @@ cumple **los tres**:
 | **Sin lógica de negocio** | Recibe todo por props | ¿Cero `fetch`, cero reglas del dominio, cero textos del cliente escritos dentro? |
 | **Escalable** | Crece por props, no por copias | ¿Tiene variantes, tamaños y estados, en lugar de una versión por caso? |
 
-- Cumple los tres → **candidato al core**. Aplica la Regla 1.
+- Cumple los tres → **candidato al core**. Aplica la Regla 2.
 - Falla alguno → va en este proyecto: `src/features/<dominio>/components/` si
   pertenece a un dominio, `src/shared/components/` si lo usan varios.
 
+### Cómo separar lo reutilizable de lo que no lo es
+
+Cuando un bloque es mitad y mitad, no lo descartes: **pártelo**. La parte visual
+va al core y la parte de negocio se queda aquí.
+
+Ejemplo: una tarjeta de empleado con su foto, su puesto y un botón para
+desactivarlo. Al core va una `PersonCard` que recibe `nombre`, `rol`, `avatar` y
+`acciones` por props. Aquí se queda el wrapper que trae al empleado de la API,
+decide si el usuario puede desactivarlo y arma esas props.
+
 ---
 
-## Regla 1 — Pregunta antes de tocar el design system
+## Regla 2 — Pregunta antes de tocar el design system
 
 Cuando el análisis da un candidato, **detente y pregúntale al desarrollador.**
 
@@ -68,27 +151,25 @@ COMPONENTE CANDIDATO AL DESIGN SYSTEM
   Escalable:              sí — variantes: <...>  tamaños: <...>  estados: <...>
 
   Propongo:     crear <Nombre> en el core, publicar <x.y.z> y consumirlo aquí.
-  Alternativa:  dejarlo local en este proyecto.
+  Se queda aquí: <la parte de negocio que no sube>
+  Alternativa:  dejarlo todo local en este proyecto.
 
   ¿Lo subo al design system?  (sí / no / dejarlo local)
 ```
 
+Si son varios componentes, pregunta por todos en un solo mensaje. No hagas seis
+preguntas seguidas.
+
 Espera la respuesta. No avances mientras no la tengas.
 
 - **no** o **dejarlo local** → créalo en este proyecto y continúa.
-- **sí** → aplica la Regla 2 completa, sin saltarte pasos.
+- **sí** → aplica la Regla 3 completa, sin saltarte pasos.
 
 ---
 
-## Regla 2 — Flujo para publicar en el design system
+## Regla 3 — Flujo para publicar en el design system
 
-El core está clonado como carpeta hermana de este proyecto, en
-`../ui-components`. Si no está:
-
-```bash
-gh repo clone laorozcoe/pcd-ui-components ../ui-components
-cd ../ui-components && npm install
-```
+Requisito: la Regla 0.B ya se cumplió y `../ui-components` está sincronizado.
 
 Los ocho pasos, en orden y sin omitir ninguno:
 
@@ -125,7 +206,7 @@ cambios sin que nadie los pida.
 
 ---
 
-## Regla 3 — Reporta lo que hiciste
+## Regla 4 — Reporta lo que hiciste
 
 Al terminar, resume para el desarrollador. No des por hecho que vio pasar los
 comandos:
@@ -143,6 +224,9 @@ HECHO
   Este proyecto
     ~ package.json   @laorozcoe/pcd-ui-components 0.3.0
     ~ <archivo>      usa <Nombre>
+
+  Se quedó local
+    <Componente>     <por qué no era reutilizable>
 
   Pendiente para ti
     - <nada, o lo que quedó fuera y por qué>
@@ -171,8 +255,11 @@ Un componente del core no está listo hasta que cumple todo esto:
 
 ## Prohibido
 
+- **Escribir código sin verificar la versión del design system** (Regla 0).
+- **Escribir JSX sin el análisis de componentes** (Regla 1).
 - **Editar `node_modules/@laorozcoe/pcd-ui-components`.** Se pierde en el siguiente `npm install`.
 - **Duplicar** en este proyecto un componente que ya existe en el core.
+- Hacer `npm version` en un clon del core sin sincronizar.
 - Dejar `npm link` como solución permanente. Sirve para iterar en local, pero un
   componente no existe para PCD hasta que hay una versión publicada.
 - Usar `process.env` directo. Importa de `@/config/env`.

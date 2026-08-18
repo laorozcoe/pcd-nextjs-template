@@ -34,7 +34,7 @@ Cada carpeta tiene su propio `README.md` con qué va y qué no va ahí.
 Recorre el árbol en orden y detente en la primera respuesta afirmativa.
 
 1. ¿Es un elemento de UI (card, botón, input, modal, alerta, tabla...)?
-   → **Para. Ejecuta la Regla 0 de `REGLAS_DE_DESARROLLO.md`** antes de
+   → **Para. Ejecuta la Regla 1 de `REGLAS_DE_DESARROLLO.md`** antes de
    escribirlo. Puede pertenecer al design system, y en ese caso hay que
    preguntar antes de crearlo aquí.
 2. ¿Pertenece a un dominio de negocio? → `src/features/<dominio>/`
@@ -47,9 +47,13 @@ no.
 
 ## Reglas para agentes de IA
 
-**Obligatorio antes de escribir JSX:** ejecuta el análisis de componentes de la
-Regla 0 de `REGLAS_DE_DESARROLLO.md`. Si sale un candidato al design system,
-pregúntale al desarrollador antes de crear nada.
+Dos pasos obligatorios de `REGLAS_DE_DESARROLLO.md`, en este orden:
+
+1. **Antes de escribir código** — Regla 0: verifica que el design system esté en
+   su última versión, y que el clon local del core esté sincronizado.
+2. **Antes de escribir JSX** — Regla 1: ejecuta el análisis de componentes. Si
+   sale un candidato al design system, pregúntale al desarrollador antes de
+   crear nada.
 
 - Lee el `README.md` de la carpeta antes de escribir un archivo dentro de ella.
 - Un feature **nunca** importa de otro feature. Si dos lo necesitan, súbelo a
@@ -61,4 +65,4 @@ pregúntale al desarrollador antes de crear nada.
 - Importa con el alias `@/` (`@/shared/lib/cn`). Nunca rutas relativas que
   suban de carpeta (`../../`).
 - No uses `process.env` directamente: importa de `@/config/env`.
-- Al terminar, reporta lo que hiciste con el formato de la Regla 3.
+- Al terminar, reporta lo que hiciste con el formato de la Regla 4.
